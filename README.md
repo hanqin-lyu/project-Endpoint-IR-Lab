@@ -1,8 +1,13 @@
 # Endpoint Intrusion Investigation Lab
 
-One Windows Server in Azure with Microsoft Defender for Endpoint. I run a four-step
-intrusion against it with Atomic Red Team, write my own detections, then investigate
-it starting from the alert only and write it up as a client-facing post-incident report.
+I simulated a four-stage intrusion, reconstructed the sequence from Defender telemetry
+and wrote a client-style incident report. The target is one Windows Server in Azure with
+Microsoft Defender for Endpoint, the attack uses Atomic Red Team, and the detections are
+my own.
+
+[Incident report](report/Post-Incident-Report-FIN042.md) ·
+[Investigation walkthrough](investigation/walkthrough.md) ·
+[Detection tuning](detections/README.md)
 
 Status: the run is complete (attack 2026-11-24, response 2026-11-25). The lab was torn
 down on 2026-11-25: the destroy workflow removed all 9 Terraform resources (the VM and
@@ -81,7 +86,8 @@ linked files.
   rule 4 verified on branch B (ProcDump written to disk), branch A cannot be because the
   attack was blocked. One tuning record (rule 3: 4 incidents for one action → 1 alert).
   See [detections](detections/README.md).
-- **Incident.** Defender incident 15 holds 26 alerts, one host in scope. Rules 2 and 4
+- **Incident.** One incident (Defender incident 15) held 24 alerts during the investigation.
+  Two later indicator tests brought the final count to 26. One host in scope. Rules 2 and 4
   did not join it on their own; their 3 alerts were linked by hand. The scope hunt
   found no other device, but the tenant has only one onboarded device.
 - **Response.** Disk snapshot for evidence, containment released for cleanup, payload

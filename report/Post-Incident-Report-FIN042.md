@@ -115,9 +115,9 @@ done the next day, but the incident stayed New in the queue throughout. It was o
 acknowledged after the cleanup. The queue status did not reflect the work.
 
 **Containment gap.** Automatic user containment ended open sessions but did not block
-new ones. This was reproduced twice on 2026-11-25 (07:25, while the containment was
-still active, and 08:22, after a reboot), each time with no blocked-logon event. Why is
-not confirmed. During the incident the attacker used this gap to try the credential
+new ones. The next day, a sign-in succeeded while the policy showed Active (07:25). A
+separate post-reboot observation (08:22) occurred after release had been requested. Neither
+logged a blocked-logon event. Why is not confirmed. During the incident the attacker used this gap to try the credential
 dump a second time, which antivirus stopped, not containment. The device was not
 isolated during the incident or afterwards.
 
