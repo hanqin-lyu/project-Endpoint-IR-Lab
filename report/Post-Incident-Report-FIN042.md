@@ -19,14 +19,17 @@
 On 24 November 2026 someone signed in to server `vm-ir-lab-01` over Remote Desktop
 with the local administrator account `iradmin` and, by hand, ran an unknown program,
 set up a scheduled task, created a second administrator account, and twice tried to
-copy the passwords held in memory (LSASS). Microsoft Defender stopped both password-theft
-attempts, so no credentials were taken. Defender contained the account 13 minutes after the first alert and ended its open
-session, but the same account signed straight back in,
-and the server was never isolated from the network. We found no sign that the attacker
-reached any other machine. The program, the task and the extra account have been
-removed, and the program is now blocked on every onboarded device by its file hash.
+copy the passwords held in memory (LSASS). Defender blocked both observed LSASS dump
+attempts. We found no evidence of credential theft in the telemetry reviewed. Defender
+contained the account 13 minutes after the first alert and ended its open session, but the
+same account signed straight back in, and the server was never isolated from the network.
+We found no sign that the attacker reached any other machine. The program, the task and
+the extra account have been removed, and the program's file hash is now a tenant-wide
+block indicator. On the single onboarded host, Defender blocked a fresh copy. A copy
+restored by an administrator ran despite a "blocked" alert.
 
-Severity: High. The account had full control of the server. Credential theft failed.
+Severity: High. The account had full control of the server. Defender blocked both observed
+LSASS dump attempts. We found no evidence of credential theft in the telemetry reviewed.
 
 Main recommendations: isolate a host as soon as an intrusion is confirmed, disable or
 reset the compromised account rather than relying on automatic containment, and stop
@@ -84,7 +87,9 @@ Defender Antivirus blocked both before the process started. No dump file exists.
   hunt cannot show spread to machines that are not onboarded. A real estate would need
   the same hunt across every device, plus sign-in logs for the account.
 - **Accounts:** `iradmin` (used by the attacker), `T1136.001_Admin` (created, unused).
-- **Data:** no evidence of data access or exfiltration. Credentials were not dumped.
+- **Data:** no evidence of data access or exfiltration in the telemetry reviewed. Defender
+  blocked both observed LSASS dump attempts, and we found no evidence of credential theft.
+  Limit: how the attacker first obtained the `iradmin` credentials was not investigated.
 - **Lateral movement:** none seen.
 
 ## 5. Response
@@ -124,7 +129,8 @@ isolated during the incident or afterwards.
 ## 6. Prevention
 
 The payload's SHA256 was added as a tenant-wide file indicator, action block and
-remediate (about 08:15 on 2026-11-25). What it did:
+remediate (about 08:15 on 2026-11-25). The policy covers the tenant, but the tests ran only
+on `vm-ir-lab-01`, the single onboarded device. What it did there:
 
 - A copy left untouched on disk was not removed on its own. It was quarantined the first
   time it was read (09:28:18, quarantined 09:28:34).
@@ -166,7 +172,7 @@ Long term:
 
 | Type | Value | Note |
 |------|-------|------|
-| SHA256 | `8765f0fee6655cae983f7c1539d3e1cf2735c1c7951171a35fe54e1b140de66e` | Payload, blocked by indicator |
+| SHA256 | `8765f0fee6655cae983f7c1539d3e1cf2735c1c7951171a35fe54e1b140de66e` | Payload; block indicator added, results in section 6 |
 | File | `update-svc.exe` in `C:\Users\<user>\AppData\Local\Temp\2\` | Payload as downloaded |
 | File | `stub.exe` | Same hash, staging copy |
 | URL | `hxxps://[lab storage account][.]blob[.]core[.]windows[.]net/lab/stub[.]exe` | Download source |

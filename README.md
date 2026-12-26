@@ -103,8 +103,8 @@ linked files.
   the work.
 - **Main findings** ([report](report/Post-Incident-Report-FIN042.md)): automatic user
   containment ended the open RDP session but did not stop a new sign-in 49 seconds
-  later; the device was never isolated; credential theft was prevented by antivirus,
-  not by containment.
+  later; the device was never isolated; Defender Antivirus blocked both observed
+  LSASS dump attempts.
 
 ## Design notes
 
@@ -144,8 +144,10 @@ linked files.
   ticket keeps the response record as work notes with the real times (`itsm/ticket.md`).
 - From detection to active prevention. Isolation and remediation handle this one host;
   the investigation's payload hash is then promoted to a tenant-wide block-and-remediate
-  custom indicator, so the file is blocked everywhere and existing copies are removed —
-  intelligence from one incident becomes a standing control, not just another alert.
+  custom indicator — intelligence from one incident becomes a standing control, not just
+  another alert. On the single onboarded host, Defender blocked a fresh copy and
+  quarantined an existing copy only when it was first read. A copy restored by an
+  administrator ran despite a "blocked" alert.
   Windows file indicators only match PE files (`.exe`/`.dll`), so the target is the
   first-stage payload, never the step-4 living-off-the-land tooling (`rundll32`,
   `comsvcs.dll`, signed `procdump`), which the report explains is deliberately not
